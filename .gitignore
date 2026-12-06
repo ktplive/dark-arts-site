@@ -1,0 +1,63 @@
+# Host strictly index.html and its referenced assets on GitHub Pages
+*
+!.gitignore
+!.nojekyll
+!index.html
+
+# Styles & scripts used by index.html
+!css/
+!css/style.css
+!css/da-chrome-panel.css
+!js/
+!js/site-v3.js
+
+# Public marketing icons used by index.html (exclude extension source/builds)
+!chrome_extension/
+!chrome_extension/icons/
+!chrome_extension/icons/icon48.png
+!chrome_extension/icons/icon128.png
+
+# Images & UI shots referenced by index.html
+!assets/
+!assets/images/
+!assets/images/Gemini_Generated_Image_9mz64f9mz64f9mz6.jpg
+!assets/ui_shots/
+!assets/ui_shots/arrow_menu.png
+!assets/ui_shots/chrome_ext.png
+!assets/ui_shots/colour_swap_bar.png
+!assets/ui_shots/duplicator_modal.png
+!assets/ui_shots/gif_colour_theory.gif
+!assets/ui_shots/gif_curve_presets.gif
+!assets/ui_shots/gif_offset_animation.gif
+!assets/ui_shots/gif_pathfinder_closeup.gif
+!assets/ui_shots/gif_resize_ctrl.gif
+!assets/ui_shots/harmony_aura.png
+!assets/ui_shots/harmony_brutal.png
+!assets/ui_shots/harmony_duotone.png
+!assets/ui_shots/harmony_haze.png
+!assets/ui_shots/harmony_metrics.png
+!assets/ui_shots/harmony_prism.png
+!assets/ui_shots/harmony_studio.png
+!assets/ui_shots/replace_font_modal.png
+!assets/ui_shots/solid_palettes_menu.png
+
+# Videos referenced by index.html
+!assets/videos/
+!assets/videos/boolean_ops.mp4
+!assets/videos/colour_palette.mp4
+!assets/videos/curves.mp4
+!assets/videos/drift_perfectTangent.mp4
+!assets/videos/extract_colour.mp4
+!assets/videos/fast_groups.mp4
+!assets/videos/find_and_replace.mp4
+!assets/videos/header.mp4
+!assets/videos/offset_animation.mp4
+!assets/videos/page_rig.mp4
+!assets/videos/perfect_drift.mp4
+!assets/videos/select_by_name.mp4
+!assets/videos/shift.mp4
+!assets/videos/swap_colour.mp4
+!assets/videos/web_bridge_fast.mp4
+!assets/videos/demo_videos/
+!assets/videos/demo_videos/chrome_ext_installation.mp4
+!assets/videos/demo_videos/web_bridge.mp4

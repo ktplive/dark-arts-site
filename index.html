@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dark Arts Motion &amp; Web Toolset — Mamo Interactive</title>
+  <style>
+    html,
+    body {
+      background-color: #16181E;
+      color: #f3f6fc;
+      color-scheme: dark;
+    }
+  </style>
+  <link rel="icon" type="image/png" sizes="48x48" href="chrome_extension/icons/icon48.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/da-chrome-panel.css">
+  <script src="https://gumroad.com/js/gumroad.js" defer></script>
+</head>
+
+<body>
+  <header id="daTopbar" class="da-topbar" aria-label="Primary navigation">
+    <a class="da-topbar-brand" href="#daHeroSection">
+      <img class="da-topbar-logo" src="chrome_extension/icons/icon128.png" alt="Dark Arts logo" width="32"
+        height="32" />
+      <span class="da-topbar-brand-text">
+        <strong>Dark Arts</strong>
+        <span>by Mamo Interactive</span>
+      </span>
+    </a>
+    <nav class="da-topbar-nav" aria-label="Sections">
+      <a class="da-topbar-link" href="#daRoiStrip">Overview</a>
+      <a class="da-topbar-link" href="#daFeatureCarouselSection">Features</a>
+      <a class="da-topbar-link" href="#daShowcaseSection">Demos</a>
+      <a class="da-topbar-link" href="#daCompareSection">Workflow</a>
+      <a class="da-topbar-link" href="#daPricingSection">Pricing &amp; FAQ</a>
+      <a class="da-topbar-link" href="https://www.youtube.com/@DarkArtsAnimation/videos" target="_blank"
+        rel="noopener">YouTube &#8599;</a>
+    </nav>
+    <a class="da-topbar-cta"
+      href="https://mamointeractive.gumroad.com/l/lfboiy?wanted=true&amp;option=kEZSNuzhqK1FNueNN60-zQ%3D%3D&amp;quantity=1"
+      target="_blank" rel="noopener">
+      Buy Toolset &mdash; $69
+    </a>
+  </header>
+
+  <section id="daHeroSection" class="da-hero-shell" aria-label="Dark Arts Motion &amp; Web Toolset">
+    <div class="font-glass-ambient" aria-hidden="true"></div>
+    <div class="da-hero-inner">
+      <div class="da-hero-grid">
+        <!-- Left Column: Autoplay Main Video -->
+        <div class="da-hero-media-col">
+          <div class="da-hero-gif-stage is-media" aria-label="Dark Arts Motion &amp; Web Toolset preview">
+            <video class="da-hero-gif" autoplay muted loop playsinline preload="auto"
+              aria-label="Dark Arts Motion &amp; Web Toolset preview">
+              <source src="assets/videos/header.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </div>
+
+        <!-- Right Column: Product Title, Description & Gumroad E-Commerce -->
+        <div class="da-hero-commerce-col">
+          <div class="da-hero-eyebrow-row">
+            <span class="font-glass-eyebrow">Mamo Interactive</span>
+            <span class="da-sale-pill">PERPETUAL LICENSE</span>
+          </div>
+
+          <h1 class="da-hero-title">Dark Arts Motion &amp; Web Toolset</h1>
+          <p class="da-hero-desc">
+            Turn live Chrome webpages into editable After Effects compositions in seconds, and accelerate everyday
+            motion design with tangency-locked Bezier curves, live colour-harmony tools, 10-op Pathfinder, and
+            procedural rigs.
+          </p>
+
+          <div class="da-gumroad-box">
+            <div class="da-gumroad-fields">
+              <label class="da-gumroad-field da-gumroad-license-field">
+                <span class="da-gumroad-label">License Type <em>*</em></span>
+                <select id="daLicenseSelect" class="da-gumroad-select" aria-label="License Type">
+                  <option value="single" data-price="69" data-gumroad-param="option=kEZSNuzhqK1FNueNN60-zQ%3D%3D" selected>Single User License</option>
+                  <option value="team" data-price="199" data-gumroad-param="option=PwaAyt8RLCdkkJylJ-JaAA%3D%3D">Team License (5 Seats)</option>
+                  <option value="studio" data-price="349" data-gumroad-param="option=JXOK8evYbthGcM9Fe3exfg%3D%3D">Studio Site License (Up to 10 Seats)</option>
+                </select>
+              </label>
+              <div class="da-gumroad-field da-gumroad-qty-field">
+                <span class="da-gumroad-label">Qty</span>
+                <div class="da-gumroad-qty">
+                  <button type="button" id="daQtyMinus" class="da-qty-btn"
+                    aria-label="Decrease quantity">&minus;</button>
+                  <input type="number" id="daQtyInput" class="da-qty-input" value="1" min="1" max="50"
+                    aria-label="Quantity" />
+                  <button type="button" id="daQtyPlus" class="da-qty-btn" aria-label="Increase quantity">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="da-gumroad-price-row">
+              <span id="daPriceDisplay" class="da-gumroad-price">$69</span>
+              <span id="daPriceNote" class="da-gumroad-price-note">One-time purchase · Includes all v1.x updates</span>
+            </div>
+
+            <a id="daGumroadBtn" class="gumroad-button da-gumroad-btn"
+              href="https://mamointeractive.gumroad.com/l/lfboiy?wanted=true&amp;option=kEZSNuzhqK1FNueNN60-zQ%3D%3D&amp;quantity=1"
+              data-gumroad-single-product="true" target="_blank" rel="noopener">
+              <span id="daGumroadBtnLabel">Buy on Gumroad &mdash; $69</span>
+            </a>
+
+            <div class="da-gumroad-trust" aria-label="Compatibility and delivery details">
+              <span>After Effects 15.0+ · Win &amp; macOS · Companion Chrome Extension</span>
+            </div>
+
+            <div class="da-hero-subactions is-minimal">
+              <a class="da-subaction-pill is-cyan" href="#daShowcaseSection">
+                Watch Walkthroughs &darr;
+              </a>
+              <a class="da-subaction-pill" href="https://www.youtube.com/@DarkArtsAnimation/videos"
+                target="_blank" rel="noopener">
+                YouTube &#8599;
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Unified Metric & Value Bar -->
+  <section id="daRoiStrip" class="da-roi-strip da-reveal" aria-label="Key Productivity Highlights">
+    <div class="da-roi-card">
+      <div class="da-roi-stat">~10s</div>
+      <strong>Live Web &rarr; Editable AE</strong>
+      <span>Capture live SaaS UIs, fonts, vectors &amp; scroll rigs straight from Chrome without rebuilding layers.</span>
+    </div>
+    <div class="da-roi-card is-purple">
+      <div class="da-roi-stat">10 Ops</div>
+      <strong>Illustrator-Grade Booleans</strong>
+      <span>Unite, Minus Front, Divide, Trim, Merge &amp; Outline directly on native AE shape layers.</span>
+    </div>
+    <div class="da-roi-card">
+      <div class="da-roi-stat">1-Click</div>
+      <strong>Curves, Drift &amp; Staggering</strong>
+      <span>Tangency-locked Bezier curves, seamless Drift Keys, and radial or diagonal timeline staggers.</span>
+    </div>
+    <div class="da-roi-card is-purple">
+      <div class="da-roi-stat">$69</div>
+      <strong>Perpetual v1 License</strong>
+      <span>Pay once to own Dark Arts v1 (AE panel + Chrome Extension) with free v1 updates.</span>
+    </div>
+  </section>
+
+  <section id="daFeatureCarouselSection" class="da-carousel-shell da-reveal" aria-label="Dark Arts Features Carousel">
+    <div class="da-carousel-inner">
+      <div class="da-carousel-header">
+        <div class="da-carousel-title-wrap">
+          <span class="font-glass-eyebrow">Built for Speed &amp; Precision</span>
+          <h2 class="da-carousel-title">Everything You Need to Animate Faster</h2>
+        </div>
+        <div class="da-carousel-controls">
+          <span class="da-carousel-hint">Center card animates &middot; Drag or use arrows</span>
+          <button type="button" id="daCarouselPrev" class="da-carousel-nav-btn"
+            aria-label="Scroll carousel left">&lsaquo;</button>
+          <button type="button" id="daCarouselNext" class="da-carousel-nav-btn"
+            aria-label="Scroll carousel right">&rsaquo;</button>
+        </div>
+      </div>
+
+      <div id="daCarouselViewport" class="da-carousel-viewport">
+        <div id="daCarouselTrack" class="da-carousel-track">
+          <article class="da-carousel-card is-premium">
+            <div class="da-carousel-media">
+              <img class="is-gif" src="assets/ui_shots/gif_offset_animation.gif"
+                alt="Offset Animation live stagger preview" draggable="false" />
+            </div>
+            <div class="da-carousel-body">
+              <span class="da-carousel-tag is-purple">Instant Staggering</span>
+              <h3>Animate Dozens of Layers in One Click</h3>
+              <p>Order keyframes by Row, Column, Radial, or Diagonal with live motion preview—zero manual timeline
+                dragging.</p>
+              <a class="da-carousel-link" href="#demo-offset-animation">Watch Offset Keys Demo &darr;</a>
+            </div>
+          </article>
+
+          <article class="da-carousel-card is-premium">
+            <div class="da-carousel-media">
+              <img class="is-gif" src="assets/ui_shots/gif_colour_theory.gif"
+                alt="Colour Theory Wheel and Harmony Examples" draggable="false" />
+            </div>
+            <div class="da-carousel-body">
+              <span class="da-carousel-tag">Colour Science</span>
+              <h3>Pick Palettes That Never Clash</h3>
+              <p>Explore 11 tint steps, plot Complementary &amp; Triadic harmonies on the live wheel, and preview real
+                UI mockups.</p>
+              <a class="da-carousel-link" href="#demo-colour-palette">Watch Colour Palette Demo &darr;</a>
+            </div>
+          </article>
+
+          <article class="da-carousel-card">
+            <div class="da-carousel-media">
+              <img class="is-gif" src="assets/ui_shots/gif_pathfinder_closeup.gif"
+                alt="Pathfinder boolean icons close-up" draggable="false" />
+            </div>
+            <div class="da-carousel-body">
+              <span class="da-carousel-tag">10-Op Pathfinder</span>
+              <h3>Illustrator Booleans Inside After Effects</h3>
+              <p>Unite, Minus Front, Intersect, Divide, Trim, and Merge across layers or same-layer shape groups in
+                seconds.</p>
+              <a class="da-carousel-link" href="#demo-boolean-ops">Watch Pathfinder Demo &darr;</a>
+            </div>
+          </article>
+
+          <article class="da-carousel-card">
+            <div class="da-carousel-media">
+              <img class="is-gif" src="assets/ui_shots/gif_resize_ctrl.gif" alt="Resize Comp with Ctrl reverse sizing"
+                draggable="false" />
+            </div>
+            <div class="da-carousel-body">
+              <span class="da-carousel-tag is-purple">16:9 &harr; 9:16 Flip</span>
+              <h3>Deliver Every Aspect Ratio Effortlessly</h3>
+              <p>Hold Ctrl to flip any preset from landscape to portrait, star favorites, and resize comp duration in
+                one click.</p>
+            </div>
+          </article>
+
+          <article class="da-carousel-card">
+            <div class="da-carousel-media">
+              <img class="is-gif" src="assets/ui_shots/gif_curve_presets.gif" alt="Dynamic Bezier curves preview"
+                draggable="false" />
+            </div>
+            <div class="da-carousel-body">
+              <span class="da-carousel-tag">Tangency Lock</span>
+              <h3>Silky Curves Without Graph-Editor Guesswork</h3>
+              <p>Apply Cubic, Quart, Overshoot, or Bounce presets while preserving neighbouring handle tangency
+                automatically.</p>
+              <a class="da-carousel-link" href="#demo-curves">Watch Curves Demo &darr;</a>
+            </div>
+          </article>
+
+          <article class="da-carousel-card is-premium">
+            <div class="da-carousel-media">
+              <img class="is-still-fit" src="assets/ui_shots/duplicator_modal.png"
+                alt="Duplicator procedural grid and path generator" draggable="false" />
+            </div>
+            <div class="da-carousel-body">
+              <span class="da-carousel-tag is-purple">Procedural Layouts</span>
+              <h3>Build Complex Grids &amp; 3D Voxels Fast</h3>
+              <p>Clone layers across Grid, Circle, Polygon, or Wave/Heart paths with noise, palette cycling, and saved
+                recipes.</p>
+            </div>
+          </article>
+
+          <article class="da-carousel-card is-premium">
+            <div class="da-carousel-media">
+              <img class="is-still-zoom" src="assets/ui_shots/chrome_ext.png"
+                alt="Dark Arts Web Bridge Chrome Extension" draggable="false" />
+            </div>
+            <div class="da-carousel-body">
+              <span class="da-carousel-tag is-purple">Web-to-AE Bridge</span>
+              <h3>Turn Live Websites Into Editable Comps</h3>
+              <p>Freeze page animations, pick any section, outline variable fonts, and rebuild rigged scroll layers in
+                After Effects.</p>
+              <a class="da-carousel-link" href="#demo-web-bridge">Watch Web Bridge Demo &darr;</a>
+            </div>
+          </article>
+
+          <article class="da-carousel-card">
+            <div class="da-carousel-media">
+              <img class="is-still-fit" src="assets/ui_shots/colour_swap_bar.png"
+                alt="Swap Colour bar for Fills, Outlines, and Text" draggable="false" />
+            </div>
+            <div class="da-carousel-body">
+              <span class="da-carousel-tag">Swap Colour</span>
+              <h3>Swap Fills, Outlines &amp; Text in One Click</h3>
+              <p>Target any colour across selected layers or the entire comp—recolouring Fills, Outlines, Solids, or
+                Text instantly.</p>
+              <a class="da-carousel-link" href="#demo-swap-colour">Watch Swap Colour Demo &darr;</a>
+            </div>
+          </article>
+
+          <article class="da-carousel-card">
+            <div class="da-carousel-media">
+              <img class="is-still-zoom" src="assets/ui_shots/solid_palettes_menu.png"
+                alt="Extract Colour and 24 Curated Solid Palettes" draggable="false" />
+            </div>
+            <div class="da-carousel-body">
+              <span class="da-carousel-tag">Extract Colour</span>
+              <h3>Sample Any Comp or Frame Into a Palette</h3>
+              <p>Pull dominant colours straight from selected layers, the active viewport, or 24 curated designer
+                palettes.</p>
+              <a class="da-carousel-link" href="#demo-extract-colour">Watch Extract Colour Demo &darr;</a>
+            </div>
+          </article>
+
+          <article class="da-carousel-card">
+            <div class="da-carousel-media">
+              <img class="is-still-fit" src="assets/ui_shots/replace_font_modal.png" alt="Replace Font modal"
+                draggable="false" />
+            </div>
+            <div class="da-carousel-body">
+              <span class="da-carousel-tag">Typography Control</span>
+              <h3>Swap Fonts &amp; Copy Project-Wide</h3>
+              <p>Scan and batch-replace fonts across comps or selections, or run Regex Find &amp; Replace with
+                expression safety.</p>
+              <a class="da-carousel-link" href="#demo-find-replace">Watch Find &amp; Replace Demo &darr;</a>
+            </div>
+          </article>
+
+          <article class="da-carousel-card">
+            <div class="da-carousel-media">
+              <img class="is-still-zoom" src="assets/ui_shots/arrow_menu.png" alt="Arrow and Trim Paths menu"
+                draggable="false" />
+            </div>
+            <div class="da-carousel-body">
+              <span class="da-carousel-tag is-purple">8 Arrowheads</span>
+              <h3>Instant Callout Arrows &amp; 50% Trim</h3>
+              <p>Attach precision Triangle, Chevron, Dart, or T-Bar heads that auto-follow Trim Paths and parent
+                cleanly.</p>
+            </div>
+          </article>
+
+          <article class="da-carousel-card is-premium">
+            <div class="da-carousel-media da-harmony-fader" aria-label="Live Harmony Design Examples">
+              <img class="is-harmony-frame is-active" src="assets/ui_shots/harmony_prism.png"
+                alt="Prism Portal harmony example" draggable="false" />
+              <img class="is-harmony-frame" src="assets/ui_shots/harmony_aura.png" alt="The Aura harmony example"
+                draggable="false" />
+              <img class="is-harmony-frame" src="assets/ui_shots/harmony_metrics.png"
+                alt="Motion Metrics harmony example" draggable="false" />
+              <img class="is-harmony-frame" src="assets/ui_shots/harmony_duotone.png"
+                alt="Duotone Stack harmony example" draggable="false" />
+              <img class="is-harmony-frame" src="assets/ui_shots/harmony_haze.png" alt="Neon Haze harmony example"
+                draggable="false" />
+              <img class="is-harmony-frame" src="assets/ui_shots/harmony_brutal.png" alt="Brutal Type harmony example"
+                draggable="false" />
+              <img class="is-harmony-frame" src="assets/ui_shots/harmony_studio.png" alt="Light Studio harmony example"
+                draggable="false" />
+            </div>
+            <div class="da-carousel-body">
+              <span class="da-carousel-tag">8 Live Templates</span>
+              <h3>Preview Your Palette in Real Designs</h3>
+              <p>Hold right-click on any harmony to test 60-30-10 balance across 8 studio-grade visual layouts before
+                applying.</p>
+              <a class="da-carousel-link" href="#demo-colour-palette">Watch Colour Palette Demo &darr;</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Prismatic Craft Banner -->
+  <section class="da-prism-banner da-reveal" aria-label="Precision Toolset Statement">
+    <div class="da-prism-copy">
+      <span class="font-glass-eyebrow">Built by Working Motion Designers</span>
+      <h2>Stop Rebuilding Assets. Spend Every Hour Animating.</h2>
+      <p>Dark Arts unifies the tedious prep work—web UI extraction, shape booleans, bezier curve clean-up, colour
+        matching, layer grouping, and batch timeline offsets—inside one sleek, native After Effects cockpit.</p>
+      <div class="da-showcase-actions">
+        <a class="da-subaction-pill is-cyan" href="#daShowcaseSection">Explore Walkthroughs &#8595;</a>
+        <a class="da-subaction-pill is-purple" href="#daPricingSection">Compare Licenses &#8595;</a>
+      </div>
+    </div>
+    <div class="da-prism-media" aria-hidden="true">
+      <img src="assets/images/Gemini_Generated_Image_9mz64f9mz64f9mz6.jpg" alt="" />
+    </div>
+  </section>
+
+  <main id="daShowcaseSection" class="da-showcase-section" aria-label="Tool Walkthrough Videos">
+    <div class="da-showcase-header da-reveal">
+      <div>
+        <span class="font-glass-eyebrow">In-Depth Walkthroughs</span>
+        <h2 class="da-showcase-heading">Every Tool Captured Live in After Effects</h2>
+        <p class="da-showcase-sub">Filter by workflow or scroll straight through—all videos play muted with full
+          timeline controls.</p>
+      </div>
+      <a class="da-subaction-pill is-purple" href="https://www.youtube.com/@DarkArtsAnimation/videos" target="_blank"
+        rel="noopener">
+        More Tutorials on YouTube &#8599;
+      </a>
+    </div>
+
+    <div id="daChapterBar" class="da-chapter-bar da-reveal" role="group" aria-label="Filter walkthrough videos by workflow">
+      <button type="button" class="da-chapter-btn is-active" data-chapter="all" aria-pressed="true">All Demos</button>
+      <button type="button" class="da-chapter-btn" data-chapter="web-bridge" aria-pressed="false">Web-to-AE Bridge (2)</button>
+      <button type="button" class="da-chapter-btn" data-chapter="animation" aria-pressed="false">Animation &amp; Curves (4)</button>
+      <button type="button" class="da-chapter-btn" data-chapter="shapes" aria-pressed="false">Pathfinder &amp; Rigs (2)</button>
+      <button type="button" class="da-chapter-btn" data-chapter="colour" aria-pressed="false">Colour Studio (3)</button>
+      <button type="button" class="da-chapter-btn" data-chapter="utilities" aria-pressed="false">Utilities (4)</button>
+    </div>
+
+    <!-- 1. Web Bridge (2 Sequential Videos: Fast Capture -> Walkthrough) -->
+    <article id="demo-web-bridge" class="da-showcase-row is-purple da-reveal" data-chapter="web-bridge">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video id="daWebBridgePlayer" class="da-showcase-video" src="assets/videos/web_bridge_fast.mp4" muted
+            controls playsinline preload="metadata"></video>
+        </div>
+        <div class="da-seq-switcher">
+          <div class="da-seq-tabs" role="group" aria-label="Web Bridge video sequence">
+            <button type="button" class="da-seq-btn is-active" aria-pressed="true"
+              data-seq-src="assets/videos/web_bridge_fast.mp4"
+              data-seq-status="Playing Part 1 of 2: 11s Speed Capture &rarr; auto-advances to full walkthrough">Part 1 · 11s
+              Speed Capture</button>
+            <button type="button" class="da-seq-btn" aria-pressed="false"
+              data-seq-src="assets/videos/demo_videos/web_bridge.mp4"
+              data-seq-status="Playing Part 2 of 2: Full Web Bridge Walkthrough">Part 2 · Full Walkthrough</button>
+          </div>
+          <span id="daWebBridgeSeqStatus" class="da-seq-status">Playing Part 1 of 2: 11s Speed Capture &rarr; auto-advances
+            to full walkthrough</span>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">01</span>
+          <span class="da-showcase-badge">Web-to-AE Bridge</span>
+          <span class="da-showcase-dur">0:11 Speed + 5:22 Walkthrough</span>
+        </div>
+        <h3 class="da-showcase-title">Capture Any Live Webpage Directly Into Editable AE Layers</h3>
+        <p class="da-showcase-desc">Stop rebuilding SaaS UIs, dashboards, and websites frame-by-frame. Capture a live
+          Chrome tab in seconds—then inspect every native shape, crisp vector path, live text layer, image, and rigged
+          scroll container right inside After Effects.</p>
+        <ul class="da-showcase-points">
+          <li>Reconstructs parametric rectangles, rounded cards, gradients, shadows, and SVGs cleanly.</li>
+          <li>Pick a specific page section or full scroll depth with automatic Scroll Null rigging.</li>
+          <li>Includes font matching, variable-font outlining, and one-click Band Proxy toggling.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 2. Boolean Ops / Pathfinder -->
+    <article id="demo-boolean-ops" class="da-showcase-row is-reversed da-reveal" data-chapter="shapes">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/boolean_ops.mp4" muted loop controls playsinline
+            preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">02</span>
+          <span class="da-showcase-badge">10-Op Pathfinder</span>
+          <span class="da-showcase-dur">0:43</span>
+        </div>
+        <h3 class="da-showcase-title">True Illustrator-Style Shape Booleans Inside After Effects</h3>
+        <p class="da-showcase-desc">Skip the round-trip back to Illustrator every time two shapes need a cutout or
+          clean union. Bake crisp Bezier contours across multiple shape layers or nested vector groups in a single
+          click.</p>
+        <ul class="da-showcase-points">
+          <li>Full 10-operation suite: Unite, Minus Front, Intersect, Exclude, Divide, Trim, Merge, Outline, Crop, and
+            Minus Back.</li>
+          <li>Bake permanent keyframe-ready paths or hold Alt to keep your original shapes intact.</li>
+          <li>Outline converts closed overlapping geometry into clean 1px stroke contours instantly.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 3. Colour Palette & Harmony -->
+    <article id="demo-colour-palette" class="da-showcase-row is-purple da-reveal" data-chapter="colour">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/colour_palette.mp4" muted loop controls playsinline
+            preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">03</span>
+          <span class="da-showcase-badge">Colour System</span>
+          <span class="da-showcase-dur">1:56</span>
+        </div>
+        <h3 class="da-showcase-title">Hover-Preview Swatches, Tints &amp; Harmony Wheels on Any Selection</h3>
+        <p class="da-showcase-desc">Audition colour changes across dozens of icons, shape layers, and text elements in
+          real time before committing. Build balanced palettes with 11 tint ramps, interactive harmony wheels, and
+          instant Fill or Outline targeting.</p>
+        <ul class="da-showcase-points">
+          <li>Live hover preview shows how every swatch reads in your comp without cluttering undo history.</li>
+          <li>Ctrl+Click targets outlines, Shift+Click selects matching objects, and right-click keyframes colours.</li>
+          <li>Includes an eyedropper, RGB/HEX picker, and 8 live UI templates to test 60-30-10 balance.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 4. Curves & Graph Editor -->
+    <article id="demo-curves" class="da-showcase-row is-reversed da-reveal" data-chapter="animation">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/curves.mp4" muted loop controls playsinline
+            preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">04</span>
+          <span class="da-showcase-badge">Animation Curves</span>
+          <span class="da-showcase-dur">0:40</span>
+        </div>
+        <h3 class="da-showcase-title">Preset Easing &amp; Interactive Graph Editing Without Leaving Your Toolset</h3>
+        <p class="da-showcase-desc">Preview motion curves directly in the panel, tune physical Overshoot and Bounce
+          falloff with sliders, and sculpt custom Bezier segments without wrestling After Effects' native Graph Editor.</p>
+        <ul class="da-showcase-points">
+          <li>One-click Linear, Ease In/Out, Cubic, Quart, Overshoot, and physics Bounce presets.</li>
+          <li>Interactive preview editor with linked Out/In tension handles and Ctrl reverse modes.</li>
+          <li>Save favourite custom curves for instant one-click reuse across projects.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 5. Drift & Tangency Lock -->
+    <article id="demo-drift-tangency" class="da-showcase-row da-reveal" data-chapter="animation">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/drift_perfectTangent.mp4" muted loop controls playsinline
+            preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">05</span>
+          <span class="da-showcase-badge">Curve Editor &amp; Drift</span>
+          <span class="da-showcase-dur">0:37</span>
+        </div>
+        <h3 class="da-showcase-title">Edit Neighbouring Keyframe Pairs &amp; Lock Seamless Linear Drift</h3>
+        <p class="da-showcase-desc">Step smoothly through multi-keyframe segments, inspect exact speeds (<code>px/s</code>) on
+          any key, and engage Drift to hold a dead-linear mid-section with matched incoming and outgoing tangents.</p>
+        <ul class="da-showcase-points">
+          <li>Flip between keyframe pairs in a multi-key animation and preview onion-skin neighbour curves.</li>
+          <li>Read and edit exact keyframe values and speeds right from the curve canvas.</li>
+          <li>Eliminates velocity pops when transitioning from an ease-in straight into a continuous drift.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 6. Extract Colour -->
+    <article id="demo-extract-colour" class="da-showcase-row is-reversed is-purple da-reveal" data-chapter="colour">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/extract_colour.mp4" muted loop controls playsinline
+            preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">06</span>
+          <span class="da-showcase-badge">Extract &amp; Curated Palettes</span>
+          <span class="da-showcase-dur">0:51</span>
+        </div>
+        <h3 class="da-showcase-title">Pull Ready-to-Use Colour Palettes From Any Artwork or Footage</h3>
+        <p class="da-showcase-desc">Matching brand guidelines or grading from a reference frame takes one click.
+          Extract dominant colours directly from your viewport, selected layers, or load 24 curated studio palettes.</p>
+        <ul class="da-showcase-points">
+          <li>Extracts crisp, deduplicated swatches from photos, footage, shapes, and text layers.</li>
+          <li>Save named client palettes and Shift+Click to append colours into your active bar.</li>
+          <li>Includes Pantone-to-HEX conversion right inside the palette workflow.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 7. Fast Groups -->
+    <article id="demo-fast-groups" class="da-showcase-row da-reveal" data-chapter="utilities">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/fast_groups.mp4" muted loop controls playsinline
+            preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">07</span>
+          <span class="da-showcase-badge">Quick Layer Groups</span>
+          <span class="da-showcase-dur">0:40</span>
+        </div>
+        <h3 class="da-showcase-title">Select, Solo, Lock &amp; Frame 100+ Layers in One Click</h3>
+        <p class="da-showcase-desc">Stop hunting through crowded 100-layer timelines. Bundle related layers into
+          persistent Quick Groups with hover member previews, instant solo/shy/lock controls, and O(1) AE label
+          matching.</p>
+        <ul class="da-showcase-points">
+          <li>Hover any group pill to inspect all member layers, even across complex UI comps.</li>
+          <li>Right-click to Solo, Hide, Lock, Shy others, or Select &amp; Frame at the top of your timeline.</li>
+          <li>Groups feed straight into Offset Animation so you can stagger collections without re-selecting.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 8. Find & Replace -->
+    <article id="demo-find-replace" class="da-showcase-row is-reversed da-reveal" data-chapter="utilities">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/find_and_replace.mp4" muted loop controls playsinline
+            preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">08</span>
+          <span class="da-showcase-badge">Text &amp; Layer Utility</span>
+          <span class="da-showcase-dur">0:22</span>
+        </div>
+        <h3 class="da-showcase-title">Batch Find &amp; Replace Across Text, Layer Names &amp; Bullets</h3>
+        <p class="da-showcase-desc">Last-minute copy change across forty cards? Swap text contents or rename layers in
+          the active comp, selection, or whole project with full Regex and expression-safe options.</p>
+        <ul class="da-showcase-points">
+          <li>Target text content, layer names, or both across selections, comps, or entire projects.</li>
+          <li>Supports case-sensitive matching, Regex patterns, and bullet normalization.</li>
+          <li>Replaces copy cleanly without breaking existing expressions or keyframed styling.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 9. Offset Animation -->
+    <article id="demo-offset-animation" class="da-showcase-row is-purple da-reveal" data-chapter="animation">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/offset_animation.mp4" muted loop controls playsinline
+            preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">09</span>
+          <span class="da-showcase-badge">Offset Keys</span>
+          <span class="da-showcase-dur">0:48</span>
+        </div>
+        <h3 class="da-showcase-title">Stagger Position, Scale, Opacity &amp; Text With Live Spatial Preview</h3>
+        <p class="da-showcase-desc">Choreograph grids of 50 or 500 objects without sliding a single timeline bar by
+          hand. Stamp keyframes from scratch or offset existing ones by Row, Column, Diagonal angle, or Radial rings.</p>
+        <ul class="da-showcase-points">
+          <li>Real-time canvas preview mirrors both your timeline stagger and spatial comp layout.</li>
+          <li>Lock a Target Duration (<code>6s</code>) to solve per-layer frame offsets automatically—even with Easing and
+            Stepped Motion.</li>
+          <li>Built-in Overshoot, Bounce Out, and Transition Value stamping (<code>From Offset &Delta;</code>) per attribute.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 10. Page Scroller / Carousel Rig -->
+    <article id="demo-page-rig" class="da-showcase-row is-reversed da-reveal" data-chapter="shapes">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/page_rig.mp4" muted loop controls playsinline
+            preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">10</span>
+          <span class="da-showcase-badge">Page Rig</span>
+          <span class="da-showcase-dur">3:13</span>
+        </div>
+        <h3 class="da-showcase-title">Rig Multi-Page Carousels &amp; Tall Documents That Scrub Like Butter</h3>
+        <p class="da-showcase-desc">Turn stacks of numbered artwork, UI slides, or tall webpages into a single
+          slider-controlled Page Scroller rig—with automatic off-screen culling so After Effects stays responsive.</p>
+        <ul class="da-showcase-points">
+          <li>Drive entire page sequences from one clean <strong>Goto Page</strong> controller on a dedicated Null.</li>
+          <li>Auto-culls off-screen pages to prevent AE RAM cache and viewport slowdowns.</li>
+          <li>Supports both vertical document scrolling and horizontal card carousels.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 11. Perfect Drift -->
+    <article id="demo-perfect-drift" class="da-showcase-row da-reveal" data-chapter="animation">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/perfect_drift.mp4" muted loop controls playsinline
+            preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">11</span>
+          <span class="da-showcase-badge">Drift Keys</span>
+          <span class="da-showcase-dur">0:14</span>
+        </div>
+        <h3 class="da-showcase-title">One-Click Tangency-Matched Mid-Section Drift Between 2 Keys</h3>
+        <p class="da-showcase-desc">Need an element to enter smoothly, glide at constant velocity for a moment, and
+          ease out without any sudden snap? Select two keys and hit <strong>Drift Keys</strong>—done in half a
+          second.</p>
+        <ul class="da-showcase-points">
+          <li>Calculates exact linear segment velocity and matches incoming/outgoing handle slopes automatically.</li>
+          <li>Zero Graph Editor guesswork—works cleanly on Position, Scale, Rotation, and Opacity.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 12. Select by Name -->
+    <article id="demo-select-by-name" class="da-showcase-row is-reversed da-reveal" data-chapter="utilities">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/select_by_name.mp4" muted loop controls playsinline
+            preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">12</span>
+          <span class="da-showcase-badge">Selection Utility</span>
+          <span class="da-showcase-dur">0:19</span>
+        </div>
+        <h3 class="da-showcase-title">Find and Grab Matching Layers Across Huge Comps Instantly</h3>
+        <p class="da-showcase-desc">Filter 100+ layer compositions by partial layer name or Regex pattern so you can
+          isolate buttons, labels, badges, or icon groups in seconds.</p>
+        <ul class="da-showcase-points">
+          <li>Supports substring matching, case options, and full Regex patterns.</li>
+          <li>Pairs directly with Quick Groups, Offset Animation, and Palette swapping.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 13. Shift Controls -->
+    <article id="demo-shift" class="da-showcase-row da-reveal" data-chapter="utilities">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/shift.mp4" muted loop controls playsinline
+            preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">13</span>
+          <span class="da-showcase-badge">Shift Controls</span>
+          <span class="da-showcase-dur">0:43</span>
+        </div>
+        <h3 class="da-showcase-title">Insert Time, Ripple Past CTI &amp; Nudge Layers or Keyframes in Frames</h3>
+        <p class="da-showcase-desc">When the client wants another half-second beat mid-edit, stop zoomed-out marquee
+          dragging. Shift selected layers, target keyframes, or ripple everything past the CTI in one click.</p>
+        <ul class="da-showcase-points">
+          <li>Switch cleanly between Frames and Seconds with slider scrubbing or +/- steppers.</li>
+          <li>Toggle between moving whole Layers or only selected Keyframes, plus Time Remap support.</li>
+          <li>Live progress bar with Esc cancel support on large multi-hundred-layer comps.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 14. Swap Colour -->
+    <article id="demo-swap-colour" class="da-showcase-row is-reversed is-purple da-reveal" data-chapter="colour">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/swap_colour.mp4" muted loop controls playsinline
+            preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">14</span>
+          <span class="da-showcase-badge">Swap Colour</span>
+          <span class="da-showcase-dur">0:32</span>
+        </div>
+        <h3 class="da-showcase-title">Recolour Fills, Outlines, Solids &amp; Text Across an Entire Comp</h3>
+        <p class="da-showcase-desc">Brand accent changed? Pick the old colour, pick the new one, choose whether to hit
+          All, Fills, Outlines, or Text, and update every matching layer cleanly inside a single undo step.</p>
+        <ul class="da-showcase-points">
+          <li>Works across nested shape groups, Text Documents, Fill/Tint effects, and Solid layers.</li>
+          <li>Right-click any palette swatch to preload it straight as your <strong>From</strong> colour.</li>
+          <li>Scope tightly to Selected Layers or sweep the Entire Comp in one shot.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 15. Chrome Extension Installation Walkthrough -->
+    <article id="demo-chrome-ext-install" class="da-showcase-row da-reveal" data-chapter="web-bridge">
+      <div class="da-showcase-media">
+        <div class="da-showcase-video-frame">
+          <video class="da-showcase-video" src="assets/videos/demo_videos/chrome_ext_installation.mp4" muted loop
+            controls playsinline preload="metadata"></video>
+        </div>
+      </div>
+      <div class="da-showcase-copy">
+        <div class="da-showcase-meta-row">
+          <span class="da-showcase-step">15</span>
+          <span class="da-showcase-badge">Quick Setup</span>
+          <span class="da-showcase-dur">0:35</span>
+        </div>
+        <h3 class="da-showcase-title">Install the Dark Arts Web Bridge Chrome Extension in Seconds</h3>
+        <p class="da-showcase-desc">No terminal or coding needed—install Dark Arts Web Bridge directly from the Chrome
+          Web Store and start sending live webpages straight into After Effects.</p>
+        <ul class="da-showcase-points">
+          <li>One-click Chrome Web Store installation pairs seamlessly with your Dark Arts AE panel.</li>
+          <li>Capture local or live websites cleanly with section picking and animation freezing.</li>
+        </ul>
+      </div>
+    </article>
+  </main>
+
+  <!-- Workflow Contrast Section -->
+  <section id="daCompareSection" class="da-compare-shell da-reveal" aria-label="Workflow comparison">
+    <div class="da-carousel-header">
+      <div class="da-carousel-title-wrap">
+        <span class="font-glass-eyebrow">Why Motion Designers Switch</span>
+        <h2 class="da-carousel-title">What Takes Hours by Hand Takes Seconds Inside Dark Arts</h2>
+      </div>
+    </div>
+    <div class="da-compare-grid">
+      <div class="da-compare-col">
+        <h3>Standard Manual AE Workflow</h3>
+        <ul>
+          <li>Taking screenshots of live websites and tracing rectangles, cards, typography, and shadows piece by piece.</li>
+          <li>Exporting shape paths out to Illustrator just to perform a clean boolean union, minus-front, or divide.</li>
+          <li>Eyeballing the Graph Editor handles whenever a slide-in needs a smooth ease straight into a linear drift.</li>
+          <li>Sliding dozens or hundreds of layer bars across the timeline manually to stagger a dashboard reveal.</li>
+          <li>Adding unwanted undo history entries or clicking through deep nested groups just to audition client colours.</li>
+        </ul>
+      </div>
+      <div class="da-compare-col is-highlight">
+        <h3>Inside the Dark Arts Cockpit</h3>
+        <ul>
+          <li>Capture live Chrome sections into native After Effects shapes, live/outlined text, SVGs, and rigged Scroll Nulls in ~10s.</li>
+          <li>Execute all 10 Pathfinder boolean ops directly on selected AE shape layers or nested shape groups.</li>
+          <li>Hit <strong>Drift Keys</strong> or apply saved Bezier curve presets with automatic neighbouring handle tangency locks.</li>
+          <li>Stagger layers by Row, Column, Diagonal angle, or Radial rings with live spatial preview &amp; Target Duration lock.</li>
+          <li>Audition colours smoothly with zero undo spam, extract palettes from footage, or swap colours across the whole comp.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Transparent Licensing & FAQ -->
+  <section id="daPricingSection" class="da-pricing-shell da-reveal" aria-label="Licensing Tiers and FAQ">
+    <div class="da-carousel-header">
+      <div class="da-carousel-title-wrap">
+        <span class="font-glass-eyebrow">Transparent Pricing &middot; Perpetual v1 License</span>
+        <h2 class="da-carousel-title">Pay Once for v1. Own It Perpetually.</h2>
+      </div>
+      <span class="da-carousel-hint">Instant Gumroad checkout · Free v1.x updates · v1 holders save on v2</span>
+    </div>
+
+    <div class="da-pricing-grid">
+      <article class="da-pricing-card">
+        <div class="da-pricing-head">
+          <h3>Single User</h3>
+          <span class="da-carousel-tag">Solo Artists</span>
+        </div>
+        <div class="da-pricing-price">
+          <strong>$69</strong>
+          <span>One-time</span>
+        </div>
+        <p class="da-pricing-desc">Full perpetual v1 access for individual motion designers and freelancers.</p>
+        <ul class="da-pricing-list">
+          <li>Dark Arts v1 After Effects CEP Panel</li>
+          <li>Dark Arts Web Bridge Chrome Extension</li>
+          <li>Every motion, shape, colour &amp; rig tool</li>
+          <li>Windows &amp; macOS support (AE 15.0+)</li>
+          <li>Free v1.x feature &amp; bugfix updates</li>
+        </ul>
+        <a class="da-subaction-pill is-cyan"
+          href="https://mamointeractive.gumroad.com/l/lfboiy?wanted=true&amp;option=kEZSNuzhqK1FNueNN60-zQ%3D%3D&amp;quantity=1"
+          target="_blank" rel="noopener">Choose Single License &mdash; $69 &#8599;</a>
+      </article>
+
+      <article class="da-pricing-card is-featured">
+        <div class="da-pricing-head">
+          <h3>Team License</h3>
+          <span class="da-carousel-tag is-purple">5 Seats</span>
+        </div>
+        <div class="da-pricing-price">
+          <strong>$199</strong>
+          <span>~$39.80 / seat</span>
+        </div>
+        <p class="da-pricing-desc">Built for small motion teams sharing consistent rigs, palettes, and templates.</p>
+        <ul class="da-pricing-list">
+          <li>5 seats covered under one commercial key</li>
+          <li>Dark Arts v1 AE Panel + Web Bridge Extension</li>
+          <li>Every motion, boolean, font &amp; colour workflow</li>
+          <li>Mixed Windows &amp; macOS workstations supported</li>
+          <li>Priority bug fixes &amp; free v1.x updates</li>
+        </ul>
+        <a class="da-gumroad-btn"
+          href="https://mamointeractive.gumroad.com/l/lfboiy?wanted=true&amp;option=PwaAyt8RLCdkkJylJ-JaAA%3D%3D&amp;quantity=1"
+          target="_blank" rel="noopener">Choose Team (5 Seats) &mdash; $199</a>
+      </article>
+
+      <article class="da-pricing-card">
+        <div class="da-pricing-head">
+          <h3>Studio Site License</h3>
+          <span class="da-carousel-tag">Up to 10 Seats</span>
+        </div>
+        <div class="da-pricing-price">
+          <strong>$349</strong>
+          <span>Site-wide</span>
+        </div>
+        <p class="da-pricing-desc">Deploy across your studio or agency pipeline with unified team licensing.</p>
+        <ul class="da-pricing-list">
+          <li>Up to 10 seats at one studio location</li>
+          <li>Full v1 CEP panel + Web Bridge pipeline</li>
+          <li>Ideal for SaaS promo &amp; product agencies</li>
+          <li>Cross-platform Windows &amp; macOS builds</li>
+          <li>Free v1.x updates across every machine</li>
+        </ul>
+        <a class="da-subaction-pill is-purple"
+          href="https://mamointeractive.gumroad.com/l/lfboiy?wanted=true&amp;option=JXOK8evYbthGcM9Fe3exfg%3D%3D&amp;quantity=1"
+          target="_blank" rel="noopener">Choose Studio Site &mdash; $349 &#8599;</a>
+      </article>
+    </div>
+
+    <div id="daFaqSection" class="da-faq-grid" aria-label="Frequently Asked Questions">
+      <div class="da-faq-item">
+        <strong>Which versions of After Effects &amp; OS are supported?</strong>
+        <p>The Dark Arts CEP panel targets Adobe After Effects 15.0 (CC 2018) and newer on both Windows and macOS, with full DPI scaling and keyboard modifier support (Ctrl / Cmd).</p>
+      </div>
+      <div class="da-faq-item">
+        <strong>How does Web Bridge capture pages into After Effects?</strong>
+        <p>The companion Chrome Extension inspects any tab locally and transfers structured DOM shapes, gradients, SVGs, live/outlined fonts, and images over a local loopback connection straight into your active AE project.</p>
+      </div>
+      <div class="da-faq-item">
+        <strong>Is this a subscription or a one-time purchase?</strong>
+        <p>100% perpetual license for Dark Arts v1 via Gumroad. Pay once for Single, Team, or Studio—your v1 tools never expire and all v1.x updates are free. Existing v1 license holders also receive a discount when version 2 launches.</p>
+      </div>
+      <div class="da-faq-item">
+        <strong>Where can I watch more tutorials after installing?</strong>
+        <p>Right-click any tool inside the After Effects panel to launch its inline helper video or open our full <a href="https://www.youtube.com/@DarkArtsAnimation/videos" target="_blank" rel="noopener" style="color: var(--da-primary-light); text-decoration: none;">Dark Arts YouTube channel &#8599;</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="da-site-footer da-reveal" aria-label="Get Dark Arts">
+    <div class="da-site-footer-copy">
+      <span class="font-glass-eyebrow">Mamo Interactive &middot; Perpetual v1 License</span>
+      <h2>Ready to Animate Faster in After Effects?</h2>
+      <p>Includes the full Dark Arts v1 CEP Extension, Web Bridge local bridge + Chrome Extension, and free v1 updates.</p>
+    </div>
+    <div class="da-site-footer-actions">
+      <a class="da-subaction-pill is-purple" href="https://www.youtube.com/@DarkArtsAnimation/videos" target="_blank"
+        rel="noopener">
+        YouTube Channel &#8599;
+      </a>
+      <a class="da-subaction-pill is-cyan"
+        href="https://mamointeractive.gumroad.com/l/lfboiy?wanted=true&amp;option=kEZSNuzhqK1FNueNN60-zQ%3D%3D&amp;quantity=1"
+        target="_blank" rel="noopener">
+        Buy on Gumroad &mdash; $69 &#8599;
+      </a>
+    </div>
+  </footer>
+
+  <!-- Lightweight V3 Scripts (no CEP panel UI / web bridge embed) -->
+  <script src="js/site-v3.js"></script>
+</body>
+
+</html>
