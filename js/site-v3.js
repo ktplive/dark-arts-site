@@ -1,6 +1,95 @@
 (function () {
     "use strict";
 
+    // Gumroad affiliate referral pass-through tracking
+    var AFFILIATE_STORAGE_KEY = "da_affiliate_id";
+
+    function readStoredAffiliateId() {
+        try {
+            return (window.sessionStorage && window.sessionStorage.getItem(AFFILIATE_STORAGE_KEY)) || "";
+        } catch (_eGet) {
+            return "";
+        }
+    }
+
+    function writeStoredAffiliateId(id) {
+        try {
+            if (window.sessionStorage && id) {
+                window.sessionStorage.setItem(AFFILIATE_STORAGE_KEY, id);
+            }
+        } catch (_eSet) { }
+    }
+
+    function extractAffiliateIdFromSearch(searchStr) {
+        if (!searchStr || typeof URLSearchParams !== "function") return "";
+        try {
+            var q = searchStr.charAt(0) === "?" ? searchStr.slice(1) : searchStr;
+            var params = new URLSearchParams(q);
+            var raw = params.get("affiliate_id") || params.get("ref") || "";
+            return raw.trim();
+        } catch (_eParams) {
+            return "";
+        }
+    }
+
+    function captureAffiliateIdFromLocation() {
+        var found = extractAffiliateIdFromSearch(window.location.search || "");
+        if (!found && window.location.hash && window.location.hash.indexOf("?") !== -1) {
+            found = extractAffiliateIdFromSearch(window.location.hash.slice(window.location.hash.indexOf("?")));
+        }
+        if (found) {
+            writeStoredAffiliateId(found);
+            return found;
+        }
+        return readStoredAffiliateId();
+    }
+
+    function isGumroadHostname(hostname) {
+        var host = String(hostname || "").toLowerCase();
+        return host === "gumroad.com" || host.slice(-12) === ".gumroad.com";
+    }
+
+    function appendAffiliateToGumroadUrl(rawUrl, affiliateId) {
+        if (!rawUrl || !affiliateId) return rawUrl;
+        var trimmed = String(rawUrl).trim();
+        if (!trimmed || trimmed.charAt(0) === "#") return rawUrl;
+        try {
+            var parsed = new URL(trimmed, window.location.href);
+            if ((parsed.protocol !== "https:" && parsed.protocol !== "http:") || !isGumroadHostname(parsed.hostname)) {
+                return rawUrl;
+            }
+            if (parsed.searchParams.get("affiliate_id") === affiliateId) {
+                return parsed.toString();
+            }
+            parsed.searchParams.set("affiliate_id", affiliateId);
+            return parsed.toString();
+        } catch (_eUrl) {
+            return rawUrl;
+        }
+    }
+
+    function applyAffiliateToElement(el, affiliateId) {
+        if (!el || !affiliateId || typeof el.getAttribute !== "function") return;
+        var attr = el.tagName === "IFRAME" ? "src" : "href";
+        var cur = el.getAttribute(attr);
+        if (!cur || cur.toLowerCase().indexOf("gumroad.com") === -1) return;
+        var next = appendAffiliateToGumroadUrl(cur, affiliateId);
+        if (next && next !== cur) {
+            el.setAttribute(attr, next);
+        }
+    }
+
+    function syncAllGumroadLinks() {
+        var affiliateId = captureAffiliateIdFromLocation();
+        if (!affiliateId) return;
+        var els = document.querySelectorAll('a[href*="gumroad.com"], iframe[src*="gumroad.com"]');
+        for (var i = 0; i < els.length; i++) {
+            applyAffiliateToElement(els[i], affiliateId);
+        }
+    }
+
+    captureAffiliateIdFromLocation();
+
     // Hero Gumroad license / qty / pricing summary
     var licenseSelect = document.getElementById("daLicenseSelect");
     var qtyMinus = document.getElementById("daQtyMinus");
@@ -29,9 +118,10 @@
         }
         var tier = licenseSelect.value || "single";
         var param = (opt && opt.getAttribute("data-gumroad-param")) || ("variant=" + encodeURIComponent(tier));
+        var baseHref = "https://mamointeractive.gumroad.com/l/lfboiy?wanted=true&" + param + "&quantity=" + qty;
         gumroadBtn.setAttribute(
             "href",
-            "https://mamointeractive.gumroad.com/l/lfboiy?wanted=true&" + param + "&quantity=" + qty
+            appendAffiliateToGumroadUrl(baseHref, captureAffiliateIdFromLocation())
         );
     }
 
@@ -52,6 +142,59 @@
         });
     }
     syncGumroadSummary();
+    syncAllGumroadLinks();
+
+    // Re-sync on client-side route changes, dynamic DOM additions, or clicks before Gumroad overlay opens
+    window.addEventListener("popstate", syncAllGumroadLinks);
+    window.addEventListener("hashchange", syncAllGumroadLinks);
+    if (window.history) {
+        ["pushState", "replaceState"].forEach(function (methodName) {
+            var orig = window.history[methodName];
+            if (typeof orig === "function") {
+                window.history[methodName] = function () {
+                    var res = orig.apply(this, arguments);
+                    syncAllGumroadLinks();
+                    return res;
+                };
+            }
+        });
+    }
+    document.addEventListener("click", function (e) {
+        var link = e.target && typeof e.target.closest === "function" ? e.target.closest('a[href*="gumroad.com"]') : null;
+        if (link) {
+            applyAffiliateToElement(link, captureAffiliateIdFromLocation());
+        }
+    }, true);
+    if (typeof MutationObserver === "function" && document.body) {
+        var gumroadObserver = new MutationObserver(function (mutations) {
+            var affiliateId = readStoredAffiliateId();
+            if (!affiliateId) return;
+            for (var mi = 0; mi < mutations.length; mi++) {
+                var m = mutations[mi];
+                if (m.type === "attributes") {
+                    applyAffiliateToElement(m.target, affiliateId);
+                } else if (m.addedNodes && m.addedNodes.length) {
+                    for (var ni = 0; ni < m.addedNodes.length; ni++) {
+                        var node = m.addedNodes[ni];
+                        if (node.nodeType !== 1) continue;
+                        applyAffiliateToElement(node, affiliateId);
+                        if (typeof node.querySelectorAll === "function") {
+                            var inner = node.querySelectorAll('a[href*="gumroad.com"], iframe[src*="gumroad.com"]');
+                            for (var ii = 0; ii < inner.length; ii++) {
+                                applyAffiliateToElement(inner[ii], affiliateId);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        gumroadObserver.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["href", "src"]
+        });
+    }
 
     function revealTargetAndChildren(el) {
         if (!el) return;
