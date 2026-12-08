@@ -90,6 +90,70 @@
 
     captureAffiliateIdFromLocation();
 
+    // Centralized Launch Promo Config (set enabled: false after Dec 24 to revert pricing)
+    var PROMO_CONFIG = {
+        enabled: true,
+        badgeText: "25% Launch Discount \u00B7 Ends Dec 24",
+        noteText: "25% Launch Discount applied automatically at checkout through Dec 24",
+        tiers: {
+            single: { base: 69, discounted: 51.75 },
+            team:   { base: 199, discounted: 149.25 },
+            studio: { base: 349, discounted: 261.75 }
+        }
+    };
+
+    function formatUsd(amount) {
+        var rounded = Math.round(Number(amount) * 100) / 100;
+        if (Math.round(rounded * 100) % 100 === 0) {
+            return "$" + String(Math.round(rounded));
+        }
+        return "$" + rounded.toFixed(2);
+    }
+
+    function setPriceContent(el, baseAmount, discAmount, prefix, suffix) {
+        if (!el) return;
+        while (el.firstChild) el.removeChild(el.firstChild);
+        if (prefix) el.appendChild(document.createTextNode(prefix));
+        if (PROMO_CONFIG.enabled) {
+            var s = document.createElement("s");
+            s.className = "da-price-strike";
+            s.textContent = formatUsd(baseAmount);
+            el.appendChild(s);
+            el.appendChild(document.createTextNode(" " + formatUsd(discAmount)));
+        } else {
+            el.appendChild(document.createTextNode(formatUsd(baseAmount)));
+        }
+        if (suffix) el.appendChild(document.createTextNode(suffix));
+    }
+
+    function syncStaticPromoElements() {
+        var els = document.querySelectorAll("[data-da-price-tier]");
+        for (var i = 0; i < els.length; i++) {
+            var el = els[i];
+            var tierKey = el.getAttribute("data-da-price-tier") || "single";
+            var tierInfo = PROMO_CONFIG.tiers[tierKey] || PROMO_CONFIG.tiers.single;
+            var prefix = el.getAttribute("data-da-price-prefix") || "";
+            var suffix = el.getAttribute("data-da-price-suffix") || "";
+            setPriceContent(el, tierInfo.base, tierInfo.discounted, prefix, suffix);
+        }
+        var seatNoteEl = document.getElementById("daTeamSeatNote");
+        if (seatNoteEl) {
+            var teamInfo = PROMO_CONFIG.tiers.team;
+            var perSeat = (PROMO_CONFIG.enabled ? teamInfo.discounted : teamInfo.base) / 5;
+            seatNoteEl.textContent = "~" + formatUsd(perSeat) + " / seat";
+        }
+        var launchNoteEl = document.getElementById("daLaunchNote");
+        if (launchNoteEl) {
+            launchNoteEl.textContent = PROMO_CONFIG.noteText;
+            launchNoteEl.hidden = !PROMO_CONFIG.enabled;
+        }
+        var promoPillEl = document.getElementById("daPricingPromoPill");
+        if (promoPillEl) {
+            promoPillEl.textContent = PROMO_CONFIG.badgeText;
+            promoPillEl.hidden = !PROMO_CONFIG.enabled;
+        }
+    }
+
     // Hero Gumroad license / qty / pricing summary
     var licenseSelect = document.getElementById("daLicenseSelect");
     var qtyMinus = document.getElementById("daQtyMinus");
@@ -102,21 +166,22 @@
     function syncGumroadSummary() {
         if (!licenseSelect || !qtyInput || !priceDisplay || !gumroadBtn) return;
         var opt = licenseSelect.options[licenseSelect.selectedIndex];
-        var unit = opt ? parseInt(opt.getAttribute("data-price"), 10) : 69;
-        if (isNaN(unit) || unit <= 0) unit = 69;
+        var tier = licenseSelect.value || "single";
+        var tierInfo = PROMO_CONFIG.tiers[tier];
+        var unitBase = tierInfo ? tierInfo.base : (opt ? parseInt(opt.getAttribute("data-price"), 10) : 69);
+        if (isNaN(unitBase) || unitBase <= 0) unitBase = 69;
+        var unitDisc = tierInfo ? tierInfo.discounted : Math.round(unitBase * 75) / 100;
+
         var qty = parseInt(qtyInput.value, 10);
         if (isNaN(qty) || qty < 1) qty = 1;
         if (qty > 50) qty = 50;
         qtyInput.value = String(qty);
-        var total = unit * qty;
-        priceDisplay.textContent = "$" + total;
-        var labelTxt = "Buy on Gumroad \u2014 $" + total;
-        if (gumroadBtnLabel) {
-            gumroadBtnLabel.textContent = labelTxt;
-        } else {
-            gumroadBtn.textContent = labelTxt;
-        }
-        var tier = licenseSelect.value || "single";
+
+        var totalBase = unitBase * qty;
+        var totalDisc = unitDisc * qty;
+        setPriceContent(priceDisplay, totalBase, totalDisc, "", "");
+        setPriceContent(gumroadBtnLabel || gumroadBtn, totalBase, totalDisc, "Buy on Gumroad \u2014 ", "");
+
         var param = (opt && opt.getAttribute("data-gumroad-param")) || ("variant=" + encodeURIComponent(tier));
         var baseHref = "https://mamointeractive.gumroad.com/l/lfboiy?wanted=true&" + param + "&quantity=" + qty;
         gumroadBtn.setAttribute(
@@ -141,6 +206,7 @@
             syncGumroadSummary();
         });
     }
+    syncStaticPromoElements();
     syncGumroadSummary();
     syncAllGumroadLinks();
 

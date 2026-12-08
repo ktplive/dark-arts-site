@@ -647,6 +647,39 @@ body::before {
     color: var(--da-primary-light);
 }
 
+.da-price-strike {
+    text-decoration: line-through;
+    opacity: 0.56;
+    font-weight: 500;
+    font-size: 0.86em;
+    margin-right: 0.3em;
+    font-variant-numeric: tabular-nums;
+}
+
+.da-launch-subnote {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--da-primary-light);
+    text-align: center;
+    letter-spacing: 0.1px;
+    opacity: 0.92;
+}
+
+.da-launch-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--da-primary-light);
+    background: rgba(var(--da-primary-rgb), 0.12);
+    border: 1px solid rgba(var(--da-primary-rgb), 0.35);
+    white-space: nowrap;
+}
+
 a.gumroad-button.da-gumroad-btn,
 .da-gumroad-btn {
     display: flex;
