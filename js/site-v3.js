@@ -156,6 +156,38 @@
         }
     }
 
+    function hydrateShowcaseVideo(vid, onDone) {
+        if (!vid || typeof vid.getAttribute !== "function") {
+            if (typeof onDone === "function") onDone();
+            return;
+        }
+        var pendingSrc = vid.getAttribute("data-src");
+        if (!pendingSrc || vid.getAttribute("src")) {
+            if (typeof onDone === "function") onDone();
+            return;
+        }
+        if (typeof onDone === "function") {
+            var finished = false;
+            var fallbackTimer = null;
+            function finish() {
+                if (finished) return;
+                finished = true;
+                if (fallbackTimer) clearTimeout(fallbackTimer);
+                vid.removeEventListener("loadedmetadata", finish);
+                vid.removeEventListener("loadeddata", finish);
+                vid.removeEventListener("error", finish);
+                onDone();
+            }
+            vid.addEventListener("loadedmetadata", finish);
+            vid.addEventListener("loadeddata", finish);
+            vid.addEventListener("error", finish);
+            fallbackTimer = setTimeout(finish, 2000);
+        }
+        vid.setAttribute("preload", "metadata");
+        vid.setAttribute("src", pendingSrc);
+        try { vid.load(); } catch (_eHydrate) { }
+    }
+
     function jumpToDemoSection(id) {
         if (!id) return;
         var targetEl = document.getElementById(id);
@@ -164,6 +196,7 @@
         if (targetEl.classList.contains("is-filtered-out") && typeof setActiveChapter === "function") {
             setActiveChapter("all");
         }
+        hydrateShowcaseVideo(targetEl.querySelector(".da-showcase-video"));
         setTimeout(function () {
             targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
             targetEl.classList.remove("is-flash");
@@ -491,6 +524,7 @@
             }
             if (seqStatusEl && statusTxt) seqStatusEl.textContent = statusTxt;
             if (src && webBridgePlayer.getAttribute("src") !== src) {
+                webBridgePlayer.setAttribute("preload", "metadata");
                 webBridgePlayer.setAttribute("src", src);
                 try { webBridgePlayer.load(); } catch (_eL) { }
             }
@@ -527,6 +561,82 @@
     var chapterBtns = document.querySelectorAll(".da-chapter-btn[data-chapter]");
     var showcaseRows = document.querySelectorAll("#daShowcaseSection .da-showcase-row");
     var showcaseVideos = document.querySelectorAll(".da-showcase-video");
+    var showcaseLazyObserver = null;
+
+    if (showcaseRows.length > 0) {
+        if (typeof IntersectionObserver === "function") {
+            showcaseLazyObserver = new IntersectionObserver(function (entries) {
+                for (var oi = 0; oi < entries.length; oi++) {
+                    if (!entries[oi].isIntersecting) continue;
+                    var rowEl = entries[oi].target;
+                    hydrateShowcaseVideo(rowEl.querySelector(".da-showcase-video"));
+                    showcaseLazyObserver.unobserve(rowEl);
+                }
+            }, { rootMargin: "900px 0px", threshold: 0.01 });
+            for (var ri = 0; ri < showcaseRows.length; ri++) {
+                showcaseLazyObserver.observe(showcaseRows[ri]);
+            }
+        } else {
+            for (var li = 0; li < showcaseVideos.length; li++) {
+                hydrateShowcaseVideo(showcaseVideos[li]);
+            }
+        }
+    }
+
+    // Background sequential preload (top-to-bottom after hero finishes initial buffering)
+    if (showcaseVideos.length > 0) {
+        (function startBackgroundPreloadController() {
+            var conn = navigator && (navigator.connection || navigator.mozConnection || navigator.webkitConnection);
+            if (conn && conn.saveData) return;
+
+            var bgStarted = false;
+            var bgIdx = 0;
+
+            function scheduleNextStep(delayMs) {
+                if (typeof window.requestIdleCallback === "function") {
+                    window.requestIdleCallback(function () {
+                        preloadNextInQueue();
+                    }, { timeout: delayMs + 400 });
+                } else {
+                    setTimeout(preloadNextInQueue, delayMs);
+                }
+            }
+
+            function preloadNextInQueue() {
+                while (bgIdx < showcaseVideos.length) {
+                    var candidate = showcaseVideos[bgIdx++];
+                    if (candidate && candidate.getAttribute("data-src") && !candidate.getAttribute("src")) {
+                        hydrateShowcaseVideo(candidate, function () {
+                            scheduleNextStep(150);
+                        });
+                        return;
+                    }
+                }
+            }
+
+            function beginQueue() {
+                if (bgStarted) return;
+                bgStarted = true;
+                scheduleNextStep(120);
+            }
+
+            var heroVid = document.querySelector("video.da-hero-gif");
+            if (heroVid) {
+                if (heroVid.readyState >= 3) {
+                    setTimeout(beginQueue, 250);
+                } else {
+                    heroVid.addEventListener("canplaythrough", beginQueue, { once: true });
+                    heroVid.addEventListener("canplay", function () {
+                        setTimeout(beginQueue, 400);
+                    }, { once: true });
+                }
+            }
+            window.addEventListener("load", function () {
+                setTimeout(beginQueue, 1200);
+            }, { once: true });
+            setTimeout(beginQueue, 3500);
+        })();
+    }
 
     for (var vi = 0; vi < showcaseVideos.length; vi++) {
         (function (vid) {
@@ -579,6 +689,7 @@
             if (!vid) continue;
             vid.muted = true;
             if (isBest) {
+                hydrateShowcaseVideo(vid);
                 if (vid.paused && !vid.dataset.userPaused) {
                     try {
                         vid.dataset.autoPlaying = "1";
@@ -678,6 +789,9 @@
             var rowCat = row.getAttribute("data-chapter") || "";
             var showRow = (ch === "all" || rowCat === ch);
             row.classList.toggle("is-filtered-out", !showRow);
+            if (showRow && ch !== "all") {
+                hydrateShowcaseVideo(row.querySelector(".da-showcase-video"));
+            }
         }
         requestProgressiveRevealSync();
         requestShowcaseFocusSync();
