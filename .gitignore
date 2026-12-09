@@ -9,6 +9,7 @@
 !css/style.css
 !css/da-chrome-panel.css
 !js/
+!js/analytics.js
 !js/site-v3.js
 
 # Public marketing icons used by index.html (exclude extension source/builds)
