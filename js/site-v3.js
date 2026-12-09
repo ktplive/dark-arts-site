@@ -2,55 +2,146 @@
     "use strict";
 
     // Gumroad affiliate referral pass-through tracking
-    var AFFILIATE_STORAGE_KEY = "da_affiliate_id";
+    // Adheres to Gumroad Help Article 333, Article 249 (sticky links), and gumroad-bundle.js:
+    // - Accepts ?affiliate_id=<id>, ?a=<id> (Gumroad native shorthand), or ?ref=<id> (also extracts <id> if a full /a/<id> URL is passed)
+    // - Persists for 30 days in localStorage (matching Gumroad's 30-day direct-affiliate cookie window) with most-recent-click-wins
+    // - Mirrors into sessionStorage ("da_affiliate_id") for same-tab inspection/fallback
+    // - Appends ?affiliate_id=<id> (plus optional ?offer_code=<code>) only to Gumroad product/checkout links (/l/..., /a/<id>/<permalink>, gum.co)
+    var AFFILIATE_SESSION_KEY = "da_affiliate_id";
+    var AFFILIATE_LOCAL_KEY = "da_affiliate_referral_v1";
+    var OFFER_SESSION_KEY = "da_offer_code";
+    var AFFILIATE_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days per Gumroad Article 333
+
+    function normalizeAffiliateId(rawVal) {
+        if (!rawVal) return "";
+        var trimmed = String(rawVal).trim();
+        if (!trimmed) return "";
+        // If an affiliate pasted their full Gumroad link (e.g. https://gumroad.com/a/12345678 or /a/12345678/lfboiy), extract the ID after /a/
+        var pathMatch = trimmed.match(/\/a\/([A-Za-z0-9_-]+)/);
+        if (pathMatch && pathMatch[1]) {
+            return pathMatch[1];
+        }
+        // Only allow clean URL-safe identifier characters
+        var cleanMatch = trimmed.match(/^[A-Za-z0-9_-]{1,64}$/);
+        return cleanMatch ? cleanMatch[0] : "";
+    }
 
     function readStoredAffiliateId() {
+        var now = Date.now();
         try {
-            return (window.sessionStorage && window.sessionStorage.getItem(AFFILIATE_STORAGE_KEY)) || "";
-        } catch (_eGet) {
+            if (window.localStorage) {
+                var raw = window.localStorage.getItem(AFFILIATE_LOCAL_KEY);
+                if (raw) {
+                    var parsed = JSON.parse(raw);
+                    if (parsed && parsed.id && Number(parsed.expiresAt) > now) {
+                        var validId = normalizeAffiliateId(parsed.id);
+                        if (validId) return validId;
+                    } else {
+                        window.localStorage.removeItem(AFFILIATE_LOCAL_KEY);
+                    }
+                }
+            }
+        } catch (_eLocalGet) { }
+        try {
+            var sessVal = (window.sessionStorage && window.sessionStorage.getItem(AFFILIATE_SESSION_KEY)) || "";
+            return normalizeAffiliateId(sessVal);
+        } catch (_eSessGet) {
             return "";
         }
     }
 
     function writeStoredAffiliateId(id) {
+        var clean = normalizeAffiliateId(id);
+        if (!clean) return;
         try {
-            if (window.sessionStorage && id) {
-                window.sessionStorage.setItem(AFFILIATE_STORAGE_KEY, id);
+            if (window.localStorage) {
+                window.localStorage.setItem(
+                    AFFILIATE_LOCAL_KEY,
+                    JSON.stringify({ id: clean, expiresAt: Date.now() + AFFILIATE_TTL_MS })
+                );
             }
-        } catch (_eSet) { }
+        } catch (_eLocalSet) { }
+        try {
+            if (window.sessionStorage) {
+                window.sessionStorage.setItem(AFFILIATE_SESSION_KEY, clean);
+            }
+        } catch (_eSessSet) { }
     }
 
-    function extractAffiliateIdFromSearch(searchStr) {
-        if (!searchStr || typeof URLSearchParams !== "function") return "";
+    function readStoredOfferCode() {
         try {
-            var q = searchStr.charAt(0) === "?" ? searchStr.slice(1) : searchStr;
-            var params = new URLSearchParams(q);
-            var raw = params.get("affiliate_id") || params.get("ref") || "";
-            return raw.trim();
-        } catch (_eParams) {
+            return (window.sessionStorage && window.sessionStorage.getItem(OFFER_SESSION_KEY)) || "";
+        } catch (_eOfferGet) {
             return "";
         }
     }
 
+    function writeStoredOfferCode(code) {
+        var clean = String(code || "").trim();
+        if (!clean || !/^[A-Za-z0-9_-]{1,64}$/.test(clean)) return;
+        try {
+            if (window.sessionStorage) {
+                window.sessionStorage.setItem(OFFER_SESSION_KEY, clean);
+            }
+        } catch (_eOfferSet) { }
+    }
+
+    function parseTrackingFromSearch(searchStr) {
+        var result = { affiliateId: "", offerCode: "" };
+        if (!searchStr || typeof URLSearchParams !== "function") return result;
+        try {
+            var q = searchStr.charAt(0) === "?" ? searchStr.slice(1) : searchStr;
+            var params = new URLSearchParams(q);
+            // Match gumroad-bundle.js priority (affiliate_id ?? a) plus ref fallback
+            var rawAff = params.get("affiliate_id") || params.get("a") || params.get("ref") || "";
+            result.affiliateId = normalizeAffiliateId(rawAff);
+            var rawOffer = params.get("offer_code") || "";
+            if (/^[A-Za-z0-9_-]{1,64}$/.test(rawOffer.trim())) {
+                result.offerCode = rawOffer.trim();
+            }
+        } catch (_eParams) { }
+        return result;
+    }
+
     function captureAffiliateIdFromLocation() {
-        var found = extractAffiliateIdFromSearch(window.location.search || "");
-        if (!found && window.location.hash && window.location.hash.indexOf("?") !== -1) {
-            found = extractAffiliateIdFromSearch(window.location.hash.slice(window.location.hash.indexOf("?")));
+        var found = parseTrackingFromSearch(window.location.search || "");
+        if ((!found.affiliateId || !found.offerCode) && window.location.hash && window.location.hash.indexOf("?") !== -1) {
+            var hashFound = parseTrackingFromSearch(window.location.hash.slice(window.location.hash.indexOf("?")));
+            if (!found.affiliateId) found.affiliateId = hashFound.affiliateId;
+            if (!found.offerCode) found.offerCode = hashFound.offerCode;
         }
-        if (found) {
-            writeStoredAffiliateId(found);
-            return found;
+        if (found.offerCode) {
+            writeStoredOfferCode(found.offerCode);
         }
-        return readStoredAffiliateId();
+        // Most-recent-click-wins per Gumroad Article 333 ("Order of Affiliate Sales")
+        if (found.affiliateId) {
+            writeStoredAffiliateId(found.affiliateId);
+            return found.affiliateId;
+        }
+        var stored = readStoredAffiliateId();
+        if (stored) {
+            try {
+                if (window.sessionStorage && !window.sessionStorage.getItem(AFFILIATE_SESSION_KEY)) {
+                    window.sessionStorage.setItem(AFFILIATE_SESSION_KEY, stored);
+                }
+            } catch (_eMirror) { }
+        }
+        return stored;
+    }
+
+    function isGumroadShortHost(hostname) {
+        var host = String(hostname || "").toLowerCase().replace(/\.$/, "");
+        return host === "gum.co";
     }
 
     function isGumroadHostname(hostname) {
-        var host = String(hostname || "").toLowerCase();
-        return host === "gumroad.com" || host.slice(-12) === ".gumroad.com";
+        var host = String(hostname || "").toLowerCase().replace(/\.$/, "");
+        return host === "gumroad.com" || host.slice(-12) === ".gumroad.com" || isGumroadShortHost(host);
     }
 
     function appendAffiliateToGumroadUrl(rawUrl, affiliateId) {
-        if (!rawUrl || !affiliateId) return rawUrl;
+        var offerCode = readStoredOfferCode();
+        if (!rawUrl || (!affiliateId && !offerCode)) return rawUrl;
         var trimmed = String(rawUrl).trim();
         if (!trimmed || trimmed.charAt(0) === "#") return rawUrl;
         try {
@@ -58,10 +149,24 @@
             if ((parsed.protocol !== "https:" && parsed.protocol !== "http:") || !isGumroadHostname(parsed.hostname)) {
                 return rawUrl;
             }
-            if (parsed.searchParams.get("affiliate_id") === affiliateId) {
-                return parsed.toString();
+            if (!isGumroadShortHost(parsed.hostname)) {
+                // Convert /a/<affiliateId>/<permalink> to /l/<permalink> (matching gumroad-bundle.js)
+                var affPath = /^\/a\/([^/]+)\/([^/]+)\/?$/.exec(parsed.pathname);
+                if (affPath && affPath[1] && affPath[2]) {
+                    parsed.pathname = "/l/" + affPath[2];
+                    if (!affiliateId) affiliateId = normalizeAffiliateId(affPath[1]);
+                }
+                // Only rewrite product/checkout permalinks (/l/...), leaving /affiliates signup or /help/... links untouched
+                if (parsed.pathname.indexOf("/l/") !== 0) {
+                    return rawUrl;
+                }
             }
-            parsed.searchParams.set("affiliate_id", affiliateId);
+            if (affiliateId) {
+                parsed.searchParams.set("affiliate_id", affiliateId);
+            }
+            if (offerCode && !parsed.searchParams.get("offer_code")) {
+                parsed.searchParams.set("offer_code", offerCode);
+            }
             return parsed.toString();
         } catch (_eUrl) {
             return rawUrl;
@@ -69,10 +174,13 @@
     }
 
     function applyAffiliateToElement(el, affiliateId) {
-        if (!el || !affiliateId || typeof el.getAttribute !== "function") return;
+        if (!el || typeof el.getAttribute !== "function") return;
+        if (typeof el.closest === "function" && el.closest("[data-gumroad-ignore='true']")) return;
         var attr = el.tagName === "IFRAME" ? "src" : "href";
         var cur = el.getAttribute(attr);
-        if (!cur || cur.toLowerCase().indexOf("gumroad.com") === -1) return;
+        if (!cur) return;
+        var lower = cur.toLowerCase();
+        if (lower.indexOf("gumroad.com") === -1 && lower.indexOf("gum.co") === -1) return;
         var next = appendAffiliateToGumroadUrl(cur, affiliateId);
         if (next && next !== cur) {
             el.setAttribute(attr, next);
@@ -81,8 +189,8 @@
 
     function syncAllGumroadLinks() {
         var affiliateId = captureAffiliateIdFromLocation();
-        if (!affiliateId) return;
-        var els = document.querySelectorAll('a[href*="gumroad.com"], iframe[src*="gumroad.com"]');
+        if (!affiliateId && !readStoredOfferCode()) return;
+        var els = document.querySelectorAll('a[href*="gumroad.com"], a[href*="gum.co"], iframe[src*="gumroad.com"], iframe[src*="gum.co"]');
         for (var i = 0; i < els.length; i++) {
             applyAffiliateToElement(els[i], affiliateId);
         }
@@ -226,7 +334,9 @@
         });
     }
     document.addEventListener("click", function (e) {
-        var link = e.target && typeof e.target.closest === "function" ? e.target.closest('a[href*="gumroad.com"]') : null;
+        var link = e.target && typeof e.target.closest === "function"
+            ? e.target.closest('a[href*="gumroad.com"], a[href*="gum.co"]')
+            : null;
         if (link) {
             applyAffiliateToElement(link, captureAffiliateIdFromLocation());
         }
@@ -234,7 +344,7 @@
     if (typeof MutationObserver === "function" && document.body) {
         var gumroadObserver = new MutationObserver(function (mutations) {
             var affiliateId = readStoredAffiliateId();
-            if (!affiliateId) return;
+            if (!affiliateId && !readStoredOfferCode()) return;
             for (var mi = 0; mi < mutations.length; mi++) {
                 var m = mutations[mi];
                 if (m.type === "attributes") {
@@ -245,7 +355,7 @@
                         if (node.nodeType !== 1) continue;
                         applyAffiliateToElement(node, affiliateId);
                         if (typeof node.querySelectorAll === "function") {
-                            var inner = node.querySelectorAll('a[href*="gumroad.com"], iframe[src*="gumroad.com"]');
+                            var inner = node.querySelectorAll('a[href*="gumroad.com"], a[href*="gum.co"], iframe[src*="gumroad.com"], iframe[src*="gum.co"]');
                             for (var ii = 0; ii < inner.length; ii++) {
                                 applyAffiliateToElement(inner[ii], affiliateId);
                             }
